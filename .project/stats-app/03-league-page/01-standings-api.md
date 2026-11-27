@@ -355,6 +355,18 @@ Run with `uvicorn scorecaster.api.main:create_default_app --factory --reload`, a
 - `code=XX` is a 404 for a missing competition; `season=2030` is a 404 for a missing season; `venue=neutral` and `date=2030-01-01` are both 422s.
 - A repeated request returns noticeably faster than the first (the cache).
 
+## Outcome
+
+Done 2026-11-27. You ran every proof check in `/docs`, and they all passed. `npm run gen:api` regenerated the types with `listMatchdays` and `getStandings`.
+
+Changes from the outline:
+- **`schemas.py` imports `datetime as dt`.** A field named `date` annotated `date` would shadow the type inside the class.
+- **`build_table` adds results straight onto `LeagueTable`'s own rows.** `tally` is used only for form windows, where its row's team id (0) doesn't matter.
+- **There are two small helpers:**
+  - `match_records` turns a match into its home and away `TeamMatchRecord`;
+  - `result_letter` gives W, D or L.
+- **`build_row` takes the form window and the team name directly,** not the whole name map.
+
 ## Expected test failures
 
 None. The existing tests don't touch these modules. Chunk 06 adds the standings tests.
