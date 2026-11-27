@@ -32,6 +32,32 @@ export type CompetitionResponse = {
 };
 
 /**
+ * DisciplineFigures
+ *
+ * Fouls and cards; None when no match carries the stat.
+ *
+ * e.g. {"fouls_pg": 11.32, "yellows": 64, "reds": 3, "cards_pg": 1.76}
+ */
+export type DisciplineFigures = {
+    /**
+     * Fouls Pg
+     */
+    fouls_pg: number | null;
+    /**
+     * Yellows
+     */
+    yellows: number | null;
+    /**
+     * Reds
+     */
+    reds: number | null;
+    /**
+     * Cards Pg
+     */
+    cards_pg: number | null;
+};
+
+/**
  * FormMatchResponse
  *
  * One match in a form window, from the team's side.
@@ -113,6 +139,42 @@ export type FormWindowResponse = {
 };
 
 /**
+ * GoalsFigures
+ *
+ * Goal figures over the season's matches at the venue.
+ *
+ * Rates are None before a team's first game. e.g. {"gf_pg": 2.26,
+ * "ga_pg": 1.08, "clean_sheets": 14, "failed_to_score": 1,
+ * "btts_rate": 0.61, "over25_rate": 0.63}
+ */
+export type GoalsFigures = {
+    /**
+     * Gf Pg
+     */
+    gf_pg: number | null;
+    /**
+     * Ga Pg
+     */
+    ga_pg: number | null;
+    /**
+     * Clean Sheets
+     */
+    clean_sheets: number;
+    /**
+     * Failed To Score
+     */
+    failed_to_score: number;
+    /**
+     * Btts Rate
+     */
+    btts_rate: number | null;
+    /**
+     * Over25 Rate
+     */
+    over25_rate: number | null;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -120,6 +182,44 @@ export type HttpValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * LeaderInputs
+ *
+ * Overall figures behind the top-performer cards.
+ *
+ * `form` is the last 6 overall. `unbeaten_run` counts this season's
+ * games only. e.g. {"form": {...}, "unbeaten_run": 1,
+ * "clean_sheets": 14, "home_ppg": 2.42, "home_played": 19,
+ * "away_ppg": 2.0, "away_played": 19}
+ */
+export type LeaderInputs = {
+    form: FormWindowResponse;
+    /**
+     * Unbeaten Run
+     */
+    unbeaten_run: number;
+    /**
+     * Clean Sheets
+     */
+    clean_sheets: number;
+    /**
+     * Home Ppg
+     */
+    home_ppg: number | null;
+    /**
+     * Home Played
+     */
+    home_played: number;
+    /**
+     * Away Ppg
+     */
+    away_ppg: number | null;
+    /**
+     * Away Played
+     */
+    away_played: number;
 };
 
 /**
@@ -160,6 +260,37 @@ export type SeasonResponse = {
      * End Year
      */
     end_year: number;
+};
+
+/**
+ * ShotsFigures
+ *
+ * Shot figures per game; None when no match carries the stat.
+ *
+ * e.g. {"shots_pg": 17.05, "on_target_pg": 6.08, "accuracy": 0.36,
+ * "faced_pg": 10.18, "corners_pg": 6.66}
+ */
+export type ShotsFigures = {
+    /**
+     * Shots Pg
+     */
+    shots_pg: number | null;
+    /**
+     * On Target Pg
+     */
+    on_target_pg: number | null;
+    /**
+     * Accuracy
+     */
+    accuracy: number | null;
+    /**
+     * Faced Pg
+     */
+    faced_pg: number | null;
+    /**
+     * Corners Pg
+     */
+    corners_pg: number | null;
 };
 
 /**
@@ -222,6 +353,10 @@ export type StandingRowResponse = {
      */
     team: string;
     form: FormWindowResponse;
+    goals: GoalsFigures;
+    shots: ShotsFigures;
+    discipline: DisciplineFigures;
+    leaders: LeaderInputs;
 };
 
 /**
@@ -229,7 +364,9 @@ export type StandingRowResponse = {
  *
  * The table as of 23:59 on `date`.
  *
- * `date` is None before the season's first finished match.
+ * `date` is None before the season's first finished match. The
+ * `has_` flags say whether any row has shots, fouls or cards figures,
+ * e.g. the National League: has_shots false, has_cards true.
  */
 export type StandingsResponse = {
     /**
@@ -240,6 +377,18 @@ export type StandingsResponse = {
      * Venue
      */
     venue: 'overall' | 'home' | 'away';
+    /**
+     * Has Shots
+     */
+    has_shots: boolean;
+    /**
+     * Has Fouls
+     */
+    has_fouls: boolean;
+    /**
+     * Has Cards
+     */
+    has_cards: boolean;
     /**
      * Rows
      */
