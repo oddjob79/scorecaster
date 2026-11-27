@@ -65,7 +65,7 @@ The league page for any league-season, as it stood at 23:59 on any date with mat
 | # | Chunk | Status |
 |---|---|---|
 | 01 | [Season dates and standings endpoints: table, form window, movement](01-standings-api.md) | done |
-| 02 | [Standings: goals, shots, discipline and leader inputs](02-standings-stats.md) | planned |
+| 02 | [Standings: goals, shots, discipline and leader inputs](02-standings-stats.md) | done |
 | 03 | League route search params, store defaults and `DateBar` with prefetch | to plan |
 | 04 | `StatsTable`: five views, venue pills, sorting in the URL, `FormChips`, arrows | to plan |
 | 05 | `TopPerformers`: leader functions, paging and rotation | to plan |

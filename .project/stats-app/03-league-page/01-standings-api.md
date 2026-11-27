@@ -337,7 +337,7 @@ The season span includes scheduled fixtures, so in the current season the latest
 
 ## Risks
 
-- **Reusing `features`:** the API imports `scorecaster.features.history` and `table`. The API image copies the whole `scorecaster` package. These two modules import only the standard library, so `requirements-api.txt` doesn't change.
+- **Reusing `features`:** the API imports `scorecaster.features.history` and `table`. The API image copies the whole `scorecaster` package. From chunk 02, `features.state` and `calculators` are also imported. They need `scorecaster.config` and SQLAlchemy, both already in the API image, so `requirements-api.txt` doesn't change.
 - **"Previous matchday" is the previous date with matches.** Where a round runs Friday to Monday, the arrows on Monday show Monday's changes only. That matches the slider, which steps date by date.
 - **Equal points, goal difference and goals:** the API sorts these by name with `table_order`. `LeagueTable.standings()`, which the model uses, still breaks such ties by team id, so the two orders differ only for fully tied teams.
 - **The cache lives as long as the API process.** After `build_app_db.py` rebuilds `app.db`, restart the API (`docker compose restart api`) so the cache doesn't keep standings from the old file. 1024 entries of about 24 rows each come to a few megabytes.

@@ -220,6 +220,18 @@ More checks:
 - **Coverage flags:** EC 2024 has `has_shots` false, `has_fouls` false and `has_cards` true. E0 2024 has all three true.
 - **Rounding:** every float in the response has at most 2 decimal places.
 
+## Outcome
+
+Done 2026-11-27. `pytest` passed after the renames. Every proof check in `/docs` passed, and `npm run gen:api` regenerated the types.
+
+Changes from the outline:
+- **There are two extra helpers:**
+  - `build_figures` gathers a team's form, goals, shots, discipline and leaders as row fields, which keeps the loop in `build_standings` short;
+  - `stat_values` reads one stat from each record for `stat_rate` and `stat_total`.
+- **`build_row` takes those gathered figures as one argument,** not the form window on its own.
+- **The now-public `unbeaten` has a one-line docstring.**
+- **The schema examples use Liverpool 2024/25 figures** read from `app.db`.
+
 ## Expected test failures
 
 None. The renamed helpers are private to `features/`, and the feature tests call the calculators, not the helpers. Step 1 runs `pytest` to confirm this.
