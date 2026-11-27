@@ -32,6 +32,87 @@ export type CompetitionResponse = {
 };
 
 /**
+ * FormMatchResponse
+ *
+ * One match in a form window, from the team's side.
+ *
+ * e.g. {"date": "2025-05-11", "opponent": "Arsenal", "is_home": true,
+ * "gf": 2, "ga": 2, "result": "D"}
+ */
+export type FormMatchResponse = {
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Opponent
+     */
+    opponent: string;
+    /**
+     * Is Home
+     */
+    is_home: boolean;
+    /**
+     * Gf
+     */
+    gf: number;
+    /**
+     * Ga
+     */
+    ga: number;
+    /**
+     * Result
+     */
+    result: 'W' | 'D' | 'L';
+};
+
+/**
+ * FormWindowResponse
+ *
+ * A team's last few matches at the venue, oldest first.
+ *
+ * The last 6 overall, or the last 4 home or away.
+ */
+export type FormWindowResponse = {
+    /**
+     * Played
+     */
+    played: number;
+    /**
+     * Won
+     */
+    won: number;
+    /**
+     * Drawn
+     */
+    drawn: number;
+    /**
+     * Lost
+     */
+    lost: number;
+    /**
+     * Gf
+     */
+    gf: number;
+    /**
+     * Ga
+     */
+    ga: number;
+    /**
+     * Gd
+     */
+    gd: number;
+    /**
+     * Points
+     */
+    points: number;
+    /**
+     * Matches
+     */
+    matches: Array<FormMatchResponse>;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -39,6 +120,24 @@ export type HttpValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * MatchdayResponse
+ *
+ * A date with finished matches in a season.
+ *
+ * e.g. {"date": "2024-08-17", "matches": 6}
+ */
+export type MatchdayResponse = {
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Matches
+     */
+    matches: number;
 };
 
 /**
@@ -61,6 +160,90 @@ export type SeasonResponse = {
      * End Year
      */
     end_year: number;
+};
+
+/**
+ * StandingRowResponse
+ *
+ * One team's line in the table.
+ *
+ * `previous_position` is the team's place at the previous matchday,
+ * or None on the season's first matchday. e.g. {"position": 1,
+ * "previous_position": 1, "team_id": 12, "team": "Liverpool",
+ * "played": 38, ..., "points": 84, "form": {...}}
+ */
+export type StandingRowResponse = {
+    /**
+     * Played
+     */
+    played: number;
+    /**
+     * Won
+     */
+    won: number;
+    /**
+     * Drawn
+     */
+    drawn: number;
+    /**
+     * Lost
+     */
+    lost: number;
+    /**
+     * Gf
+     */
+    gf: number;
+    /**
+     * Ga
+     */
+    ga: number;
+    /**
+     * Gd
+     */
+    gd: number;
+    /**
+     * Points
+     */
+    points: number;
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Previous Position
+     */
+    previous_position: number | null;
+    /**
+     * Team Id
+     */
+    team_id: number;
+    /**
+     * Team
+     */
+    team: string;
+    form: FormWindowResponse;
+};
+
+/**
+ * StandingsResponse
+ *
+ * The table as of 23:59 on `date`.
+ *
+ * `date` is None before the season's first finished match.
+ */
+export type StandingsResponse = {
+    /**
+     * Date
+     */
+    date: string | null;
+    /**
+     * Venue
+     */
+    venue: 'overall' | 'home' | 'away';
+    /**
+     * Rows
+     */
+    rows: Array<StandingRowResponse>;
 };
 
 /**
@@ -140,6 +323,85 @@ export type ListSeasonsResponses = {
 };
 
 export type ListSeasonsResponse = ListSeasonsResponses[keyof ListSeasonsResponses];
+
+export type ListMatchdaysData = {
+    body?: never;
+    path: {
+        /**
+         * Code
+         */
+        code: string;
+        /**
+         * Season
+         */
+        season: number;
+    };
+    query?: never;
+    url: '/competitions/{code}/seasons/{season}/matchdays';
+};
+
+export type ListMatchdaysErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMatchdaysError = ListMatchdaysErrors[keyof ListMatchdaysErrors];
+
+export type ListMatchdaysResponses = {
+    /**
+     * Response List Matchdays
+     *
+     * Successful Response
+     */
+    200: Array<MatchdayResponse>;
+};
+
+export type ListMatchdaysResponse = ListMatchdaysResponses[keyof ListMatchdaysResponses];
+
+export type GetStandingsData = {
+    body?: never;
+    path: {
+        /**
+         * Code
+         */
+        code: string;
+        /**
+         * Season
+         */
+        season: number;
+    };
+    query?: {
+        /**
+         * Date
+         */
+        date?: string | null;
+        /**
+         * Venue
+         */
+        venue?: 'overall' | 'home' | 'away';
+    };
+    url: '/competitions/{code}/seasons/{season}/standings';
+};
+
+export type GetStandingsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetStandingsError = GetStandingsErrors[keyof GetStandingsErrors];
+
+export type GetStandingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandingsResponse;
+};
+
+export type GetStandingsResponse = GetStandingsResponses[keyof GetStandingsResponses];
 
 export type CheckHealthData = {
     body?: never;
