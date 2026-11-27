@@ -128,7 +128,7 @@ class LeagueState:
             (match.away_team_id, match.home_team_id, match.ft_away,
              match.ft_home, False),
         )
-        home_stats, away_stats = _match_stats(match)
+        home_stats, away_stats = match_stats(match)
         stats = {
             match.home_team_id: (home_stats, away_stats),
             match.away_team_id: (away_stats, home_stats),
@@ -198,7 +198,7 @@ class MatchContext:
         return self.state.table(self.season_id)
 
 
-def _match_stats(match: Match) -> tuple[MatchStats, MatchStats]:
+def match_stats(match: Match) -> tuple[MatchStats, MatchStats]:
     """Return the (home, away) match stats from a stored match."""
     home = MatchStats(
         shots=match.home_shots,

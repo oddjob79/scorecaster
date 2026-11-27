@@ -10,13 +10,19 @@ from datetime import date
 from typing import Literal
 
 from scorecaster.api.schemas import (
+    DisciplineFigures,
     FormMatchResponse,
     FormWindowResponse,
+    GoalsFigures,
+    LeaderInputs,
+    ShotsFigures,
     StandingRowResponse,
     Venue,
 )
 from scorecaster.db import Match
+from scorecaster.features.calculators import run_length, unbeaten
 from scorecaster.features.history import TeamHistory, TeamMatchRecord
+from scorecaster.features.state import match_stats, safe_div
 from scorecaster.features.table import LeagueTable, TableRow
 
 FORM_LENGTHS: dict[Venue, int] = {"overall": 6, "home": 4, "away": 4}
@@ -56,14 +62,14 @@ def build_standings(
 
     rows = []
     for position, row in enumerate(table_order(table, team_names), start=1):
-        form = build_form(histories[row.team_id], venue, team_names)
+        history = histories[row.team_id]
         rows.append(
             build_row(
                 position,
                 row,
-                form,
                 previous.get(row.team_id),
                 team_names[row.team_id],
+                build_figures(history, venue, team_names),
             )
         )
     return rows
@@ -86,6 +92,7 @@ def match_records(match: Match) -> tuple[TeamMatchRecord, TeamMatchRecord]:
 
     The app doesn't use position bands, so `opponent_band` is None.
     """
+    home_stats, away_stats = match_stats(match)
     home_record = TeamMatchRecord(
         match_id=match.id,
         day=match.match_date,
@@ -95,6 +102,8 @@ def match_records(match: Match) -> tuple[TeamMatchRecord, TeamMatchRecord]:
         gf=match.ft_home,
         ga=match.ft_away,
         opponent_band=None,
+        stats_for=home_stats,
+        stats_against=away_stats,
     )
     away_record = TeamMatchRecord(
         match_id=match.id,
@@ -105,6 +114,8 @@ def match_records(match: Match) -> tuple[TeamMatchRecord, TeamMatchRecord]:
         gf=match.ft_away,
         ga=match.ft_home,
         opponent_band=None,
+        stats_for=away_stats,
+        stats_against=home_stats,
     )
     return home_record, away_record
 
@@ -197,22 +208,166 @@ def build_form(
     return FormWindowResponse(**figures, matches=matches)
 
 
+def build_figures(
+    history: TeamHistory, venue: Venue, team_names: dict[int, str]
+) -> dict[str, object]:
+    """Return a team's form, view figures and leader inputs as row fields.
+
+    The goals, shots and discipline figures cover the venue's matches;
+    the leader inputs always cover every match.
+    """
+    records = history.last(venue=VENUE_FILTERS[venue])
+    return {
+        "form": build_form(history, venue, team_names),
+        "goals": build_goals(records),
+        "shots": build_shots(records),
+        "discipline": build_discipline(records),
+        "leaders": build_leaders(history, team_names),
+    }
+
+
 def build_row(
     position: int,
     row: TableRow,
-    form: FormWindowResponse,
     previous_position: int | None,
     team_name: str,
+    figures: dict[str, object],
 ) -> StandingRowResponse:
-    """Return one team's table line with its form and previous place."""
+    """Return one team's table line with its previous place and figures."""
     return StandingRowResponse(
         **record_figures(row),
+        **figures,
         position=position,
         previous_position=previous_position,
         team_id=row.team_id,
         team=team_name,
-        form=form,
     )
+
+
+def build_goals(records: list[TeamMatchRecord]) -> GoalsFigures:
+    """Return goal figures over these records."""
+    played = len(records)
+    return GoalsFigures(
+        gf_pg=round_rate(safe_div(sum(r.gf for r in records), played)),
+        ga_pg=round_rate(safe_div(sum(r.ga for r in records), played)),
+        clean_sheets=sum(r.ga == 0 for r in records),
+        failed_to_score=sum(r.gf == 0 for r in records),
+        btts_rate=round_rate(
+            safe_div(sum(r.gf > 0 and r.ga > 0 for r in records), played)
+        ),
+        over25_rate=round_rate(
+            safe_div(sum(r.gf + r.ga > 2 for r in records), played)
+        ),
+    )
+
+
+def build_shots(records: list[TeamMatchRecord]) -> ShotsFigures:
+    """Return shot figures per game over the records that carry each stat.
+
+    Accuracy uses only the records with both shots and shots on target.
+    """
+    both = [
+        r.stats_for
+        for r in records
+        if r.stats_for.shots is not None
+        and r.stats_for.shots_on_target is not None
+    ]
+    accuracy = safe_div(
+        sum(stats.shots_on_target for stats in both),
+        sum(stats.shots for stats in both),
+    )
+    return ShotsFigures(
+        shots_pg=stat_rate(records, "shots", "for"),
+        on_target_pg=stat_rate(records, "shots_on_target", "for"),
+        accuracy=round_rate(accuracy),
+        faced_pg=stat_rate(records, "shots", "against"),
+        corners_pg=stat_rate(records, "corners", "for"),
+    )
+
+
+def build_discipline(records: list[TeamMatchRecord]) -> DisciplineFigures:
+    """Return fouls per game, card totals and cards per game.
+
+    Cards per game uses only the records with both yellows and reds.
+    """
+    cards = [
+        r.stats_for.yellows + r.stats_for.reds
+        for r in records
+        if r.stats_for.yellows is not None and r.stats_for.reds is not None
+    ]
+    return DisciplineFigures(
+        fouls_pg=stat_rate(records, "fouls", "for"),
+        yellows=stat_total(records, "yellows"),
+        reds=stat_total(records, "reds"),
+        cards_pg=round_rate(safe_div(sum(cards), len(cards))),
+    )
+
+
+def stat_rate(
+    records: list[TeamMatchRecord], stat: str, side: str
+) -> float | None:
+    """Return a stat's per-game average over the records that carry it.
+
+    `side` is "for" (this team) or "against" (its opponents).
+    """
+    values = [
+        value
+        for value in stat_values(records, stat, side)
+        if value is not None
+    ]
+    return round_rate(safe_div(sum(values), len(values)))
+
+
+def stat_total(records: list[TeamMatchRecord], stat: str) -> int | None:
+    """Return this team's total of a stat, or None if no record has it."""
+    values = [
+        value
+        for value in stat_values(records, stat, "for")
+        if value is not None
+    ]
+    return sum(values) if values else None
+
+
+def stat_values(
+    records: list[TeamMatchRecord], stat: str, side: str
+) -> list[int | None]:
+    """Return one stat from each record, for this team or its opponents."""
+    return [getattr(getattr(r, f"stats_{side}"), stat) for r in records]
+
+
+def build_leaders(
+    history: TeamHistory, team_names: dict[int, str]
+) -> LeaderInputs:
+    """Return the overall figures the top-performer cards rank teams by."""
+    home = history.last(venue=True)
+    away = history.last(venue=False)
+    return LeaderInputs(
+        form=build_form(history, "overall", team_names),
+        unbeaten_run=run_length(history.records, unbeaten),
+        clean_sheets=sum(r.ga == 0 for r in history.records),
+        home_ppg=round_rate(safe_div(sum(r.points for r in home), len(home))),
+        home_played=len(home),
+        away_ppg=round_rate(safe_div(sum(r.points for r in away), len(away))),
+        away_played=len(away),
+    )
+
+
+def round_rate(value: float | None) -> float | None:
+    """Return the value to 2 decimal places, keeping None."""
+    return None if value is None else round(value, 2)
+
+
+def stat_coverage(rows: list[StandingRowResponse]) -> dict[str, bool]:
+    """Return whether any row has shots, fouls and cards figures."""
+    return {
+        "has_shots": any(row.shots.shots_pg is not None for row in rows),
+        "has_fouls": any(
+            row.discipline.fouls_pg is not None for row in rows
+        ),
+        "has_cards": any(
+            row.discipline.cards_pg is not None for row in rows
+        ),
+    }
 
 
 def record_figures(row: TableRow) -> dict[str, int]:

@@ -163,7 +163,8 @@ def _won(record: TeamMatchRecord) -> bool:
     return record.won
 
 
-def _unbeaten(record: TeamMatchRecord) -> bool:
+def unbeaten(record: TeamMatchRecord) -> bool:
+    """Return True for a win or a draw."""
     return not record.lost
 
 
@@ -188,7 +189,7 @@ class StreakCalculator(FeatureCalculator):
 
     STREAKS: dict[str, RecordTest] = {
         "streak_wins": _won,
-        "streak_unbeaten": _unbeaten,
+        "streak_unbeaten": unbeaten,
         "streak_winless": _winless,
         "streak_losses": _lost,
         "streak_scoring": _scored,
@@ -203,7 +204,7 @@ class StreakCalculator(FeatureCalculator):
         if not records:
             return dict.fromkeys(self.STREAKS)
         return {
-            name: _run_length(records, test)
+            name: run_length(records, test)
             for name, test in self.STREAKS.items()
         }
 
@@ -505,7 +506,7 @@ def _latest(records: list[TeamMatchRecord]) -> TeamMatchRecord | None:
     return records[-1] if records else None
 
 
-def _run_length(records: list[TeamMatchRecord], test: RecordTest) -> int:
+def run_length(records: list[TeamMatchRecord], test: RecordTest) -> int:
     """Count how many of the latest records in a row pass the test."""
     count = 0
     for record in reversed(records):

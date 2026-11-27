@@ -24,7 +24,7 @@ from scorecaster.api.schemas import (
     Venue,
 )
 from scorecaster.api.session import get_session
-from scorecaster.api.standings import build_standings
+from scorecaster.api.standings import build_standings, stat_coverage
 from scorecaster.db import Database, Season
 
 router = APIRouter(prefix="/competitions", tags=["standings"])
@@ -73,7 +73,9 @@ def get_standings(
     rows = cached_rows(
         request.app.state.database, found.id, as_of or first, venue
     )
-    return StandingsResponse(date=as_of, venue=venue, rows=rows)
+    return StandingsResponse(
+        date=as_of, venue=venue, **stat_coverage(rows), rows=rows
+    )
 
 
 def find_season(session: Session, code: str, start_year: int) -> Season:

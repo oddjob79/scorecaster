@@ -90,6 +90,66 @@ class FormWindowResponse(RecordFigures):
     matches: list[FormMatchResponse]
 
 
+class GoalsFigures(BaseModel):
+    """Goal figures over the season's matches at the venue.
+
+    Rates are None before a team's first game. e.g. {"gf_pg": 2.26,
+    "ga_pg": 1.08, "clean_sheets": 14, "failed_to_score": 1,
+    "btts_rate": 0.61, "over25_rate": 0.63}
+    """
+
+    gf_pg: float | None
+    ga_pg: float | None
+    clean_sheets: int
+    failed_to_score: int
+    btts_rate: float | None
+    over25_rate: float | None
+
+
+class ShotsFigures(BaseModel):
+    """Shot figures per game; None when no match carries the stat.
+
+    e.g. {"shots_pg": 17.05, "on_target_pg": 6.08, "accuracy": 0.36,
+    "faced_pg": 10.18, "corners_pg": 6.66}
+    """
+
+    shots_pg: float | None
+    on_target_pg: float | None
+    accuracy: float | None
+    faced_pg: float | None
+    corners_pg: float | None
+
+
+class DisciplineFigures(BaseModel):
+    """Fouls and cards; None when no match carries the stat.
+
+    e.g. {"fouls_pg": 11.32, "yellows": 64, "reds": 3, "cards_pg": 1.76}
+    """
+
+    fouls_pg: float | None
+    yellows: int | None
+    reds: int | None
+    cards_pg: float | None
+
+
+class LeaderInputs(BaseModel):
+    """Overall figures behind the top-performer cards.
+
+    `form` is the last 6 overall. `unbeaten_run` counts this season's
+    games only. e.g. {"form": {...}, "unbeaten_run": 1,
+    "clean_sheets": 14, "home_ppg": 2.42, "home_played": 19,
+    "away_ppg": 2.0, "away_played": 19}
+    """
+
+    form: FormWindowResponse
+    unbeaten_run: int
+    clean_sheets: int
+    home_ppg: float | None
+    home_played: int
+    away_ppg: float | None
+    away_played: int
+
+
 class StandingRowResponse(RecordFigures):
     """One team's line in the table.
 
@@ -104,14 +164,23 @@ class StandingRowResponse(RecordFigures):
     team_id: int
     team: str
     form: FormWindowResponse
+    goals: GoalsFigures
+    shots: ShotsFigures
+    discipline: DisciplineFigures
+    leaders: LeaderInputs
 
 
 class StandingsResponse(BaseModel):
     """The table as of 23:59 on `date`.
 
-    `date` is None before the season's first finished match.
+    `date` is None before the season's first finished match. The
+    `has_` flags say whether any row has shots, fouls or cards figures,
+    e.g. the National League: has_shots false, has_cards true.
     """
 
     date: dt.date | None
     venue: Venue
+    has_shots: bool
+    has_fouls: bool
+    has_cards: bool
     rows: list[StandingRowResponse]
