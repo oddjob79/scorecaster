@@ -5,7 +5,7 @@ Run with: uvicorn scorecaster.api.main:create_default_app --factory
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from scorecaster.api.routes import competitions, health
+from scorecaster.api.routes import competitions, health, standings
 from scorecaster.config import Settings
 from scorecaster.db import Database
 
@@ -18,6 +18,7 @@ def create_app(database: Database) -> FastAPI:
     )
     app.state.database = database
     app.include_router(competitions.router)
+    app.include_router(standings.router)
     app.include_router(health.router)
     return app
 
