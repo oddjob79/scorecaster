@@ -1,6 +1,10 @@
+import type { Venue } from "@/lib/search";
+
 import type {
   CheckHealthResponse,
+  GetStandingsResponse,
   ListCompetitionsResponse,
+  ListMatchdaysResponse,
   ListSeasonsResponse,
 } from "./generated";
 
@@ -35,6 +39,31 @@ export function listCompetitions(): Promise<ListCompetitionsResponse> {
 export function listSeasons(code: string): Promise<ListSeasonsResponse> {
   return getJson<ListSeasonsResponse>(
     `/competitions/${encodeURIComponent(code)}/seasons`,
+  );
+}
+
+export function listMatchdays(
+  code: string,
+  season: number,
+): Promise<ListMatchdaysResponse> {
+  return getJson<ListMatchdaysResponse>(
+    `/competitions/${encodeURIComponent(code)}/seasons/${season}/matchdays`,
+  );
+}
+
+/** Return the table as of 23:59 on the date; the latest matchday without one. */
+export function getStandings(
+  code: string,
+  season: number,
+  date: string | undefined,
+  venue: Venue,
+): Promise<GetStandingsResponse> {
+  const query = new URLSearchParams({ venue });
+  if (date) {
+    query.set("date", date);
+  }
+  return getJson<GetStandingsResponse>(
+    `/competitions/${encodeURIComponent(code)}/seasons/${season}/standings?${query}`,
   );
 }
 

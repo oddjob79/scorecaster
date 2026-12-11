@@ -5,7 +5,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 
-import { competitionsQuery, seasonsQuery } from "./api/queries";
+import { competitionsQuery, matchdaysQuery, seasonsQuery } from "./api/queries";
 import { queryClient } from "./api/queryClient";
 import { AppShell } from "./components/AppShell";
 import { validateLeagueSearch, validateMatchesSearch } from "./lib/search";
@@ -36,14 +36,19 @@ const leagueRoute = createRoute({
   path: "/league/$code",
 
   validateSearch: validateLeagueSearch,
-  loader: async ({ context, params }) => {
-    await Promise.all([
+  loaderDeps: ({ search }) => ({ season: search.season }),
+  loader: async ({ context, params, deps }) => {
+    const [, seasons] = await Promise.all([
       context.queryClient.query({ ...competitionsQuery, staleTime: "static" }),
       context.queryClient.query({
         ...seasonsQuery(params.code),
         staleTime: "static",
       }),
     ]);
+    const season = deps.season ?? seasons[0]?.start_year;
+    if (season !== undefined) {
+      await context.queryClient.query(matchdaysQuery(params.code, season));
+    }
   },
   component: LeaguePage,
 });
