@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { type QueryClient, noop } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   createRoute,
@@ -47,7 +47,10 @@ const leagueRoute = createRoute({
     ]);
     const season = deps.season ?? seasons[0]?.start_year;
     if (season !== undefined) {
-      await context.queryClient.query(matchdaysQuery(params.code, season));
+      // A failure, e.g. an unknown season, shows on the page, not as a route error.
+      await context.queryClient
+        .query(matchdaysQuery(params.code, season))
+        .catch(noop);
     }
   },
   component: LeaguePage,

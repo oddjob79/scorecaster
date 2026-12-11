@@ -96,8 +96,11 @@ def fetch_matchdays(session: Session, season: Season) -> list[Row]:
 
 def fetch_season_span(
     session: Session, season: Season
-) -> tuple[date, date]:
-    """Return the season's first and last match dates, fixtures included."""
+) -> tuple[date | None, date | None]:
+    """Return the season's first and last match dates, fixtures included.
+
+    Both are None when the season has no matches.
+    """
     first, last = session.execute(
         select(func.min(Match.match_date), func.max(Match.match_date))
         .where(Match.season_id == season.id)

@@ -49,10 +49,12 @@ export function StatsTable({
     <table className="w-full border-separate border-spacing-y-1 tabular-nums">
       <thead>
         <tr>
-          <th className={`${HEADING} sticky left-0 w-12 bg-surface text-left`}>
+          <th
+            className={`${HEADING} sticky left-0 w-14 min-w-14 bg-surface text-left`}
+          >
             #
           </th>
-          <th className={`${HEADING} sticky left-12 bg-surface text-left`}>
+          <th className={`${HEADING} sticky left-14 bg-surface text-left`}>
             Team
           </th>
           {definition.columns.map((column) => (
@@ -83,7 +85,7 @@ export function StatsTable({
           return (
             <tr key={row.team_id}>
               <td
-                className={`${CELL} ${background} sticky left-0 w-12 rounded-l-tile text-left font-display text-[17px] font-extrabold`}
+                className={`${CELL} ${background} sticky left-0 w-14 min-w-14 rounded-l-tile text-left font-display text-[17px] font-extrabold`}
               >
                 <span className={index === 0 ? "text-accent-ink" : ""}>
                   {index + 1}
@@ -91,7 +93,7 @@ export function StatsTable({
                 {view === "table" && <Movement row={row} />}
               </td>
               <td
-                className={`${CELL} ${background} sticky left-12 text-left font-extrabold`}
+                className={`${CELL} ${background} sticky left-14 text-left font-extrabold`}
               >
                 {row.team}
               </td>

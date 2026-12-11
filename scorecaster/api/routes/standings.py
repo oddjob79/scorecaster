@@ -61,7 +61,8 @@ def get_standings(
     """
     found = find_season(session, code, season)
     first, last = fetch_season_span(session, found)
-    if date is not None and not first <= date <= last:
+    # A season with no matches has no span, so any date is allowed.
+    if date is not None and first is not None and not first <= date <= last:
         raise HTTPException(
             422,
             f"{date} is outside {code} {found.label} ({first} to {last})",
