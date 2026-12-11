@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import type { Venue, View } from "./lib/search";
+import { VENUES, VIEWS, type Venue, type View, isOneOf } from "./lib/search";
 
 export type Theme = "light" | "dark" | null;
 
@@ -33,9 +33,23 @@ export const usePreferences = create<PreferencesState>()(
       setView: (view) => set({ view }),
       setVenue: (venue) => set({ venue }),
     }),
-    { name: "scorecaster-preferences" },
+    { name: "scorecaster-preferences", merge: mergeStored },
   ),
 );
+
+/** Merge the saved preferences in, keeping the defaults for unknown values. */
+function mergeStored(
+  stored: unknown,
+  current: PreferencesState,
+): PreferencesState {
+  const saved = (stored ?? {}) as Partial<PreferencesState>;
+  return {
+    ...current,
+    ...saved,
+    view: isOneOf(VIEWS, saved.view) ? saved.view : current.view,
+    venue: isOneOf(VENUES, saved.venue) ? saved.venue : current.venue,
+  };
+}
 
 export function applyTheme(theme: Theme): void {
   if (theme === null) {

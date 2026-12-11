@@ -6,6 +6,11 @@ const LONG_DATE = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   year: "numeric",
 });
+const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short" });
 
 /** Read a YYYY-MM-DD date at midday, so no time zone moves it a day. */
@@ -19,7 +24,18 @@ function parseIso(iso: string): Date {
  * e.g. "2025-02-01" -> "Sat 1 Feb 2025"
  */
 export function formatMatchday(iso: string): string {
-  return LONG_DATE.formatToParts(parseIso(iso))
+  return joinParts(LONG_DATE, iso);
+}
+
+/** Format an ISO date without the year, e.g. "2025-01-25" -> "Sat 25 Jan". */
+export function formatShortDate(iso: string): string {
+  return joinParts(SHORT_DATE, iso);
+}
+
+/** Format a date and join its parts with spaces, dropping en-GB's comma. */
+function joinParts(format: Intl.DateTimeFormat, iso: string): string {
+  return format
+    .formatToParts(parseIso(iso))
     .filter((part) => part.type !== "literal")
     .map((part) => part.value)
     .join(" ");

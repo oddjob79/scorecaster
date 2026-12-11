@@ -1,5 +1,7 @@
 import { Link, Outlet } from "@tanstack/react-router";
 
+import { Pills } from "@/components/Pills";
+
 import { type Theme, usePreferences } from "../preferences";
 
 const NAV_LINK = "rounded-full px-3 py-1.5 font-bold text-muted hover:text-fg";
@@ -50,23 +52,12 @@ export function AppShell() {
             </Link>
           </nav>
 
-          <div
-            role="group"
-            aria-label="Theme"
-            className="flex gap-1 rounded-full bg-page p-1"
-          >
-            {THEMES.map(({ label, value }) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={theme === value}
-                onClick={() => setTheme(value)}
-                className="rounded-full px-3 py-1 text-sm font-bold text-muted aria-pressed:bg-accent aria-pressed:text-on-accent"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Pills
+            label="Theme"
+            options={THEMES}
+            value={theme}
+            onChange={setTheme}
+          />
         </div>
       </header>
 

@@ -243,6 +243,20 @@ useEffect(() => {
 - **Static staleTime:** switching windows and returning causes no refetch in the Network tab.
 - `npm run check` passes.
 
+## Outcome
+
+Done 2026-12-11. From this chunk, Claude writes each approved plan and you run the checks. You reported every check passing, including `npm run check`.
+
+Changes from the plan:
+- **`matchdayIndex` in `matchdays.ts`** snaps a URL date that falls between matchdays to the matchday before it.
+- **`LeaguePage` is split in two.** An inner `LeagueSeason` component holds the matchdays and standings queries, the prefetch, `DateBar`, the list and the error state, so its hooks always run with a known season.
+- **The competition select keeps `view` and `venue`,** where before it cleared the whole search.
+- **The stored `view` isn't read yet.** Nothing displays it until chunk 04; only `venue` is resolved from the store.
+- **`formatMatchday` joins `Intl` parts with spaces,** because en-GB formatting puts a comma after the weekday ("Sat, 1 Feb 2025"). The label for September is "Sept".
+- **`DateBar` remembers which settled date a drag started from,** and ignores the drag once the URL date changes, for example on Back. This avoids setting React state inside an effect.
+- **A 4xx error takes about 7 seconds to show,** because of TanStack Query's default three retries. That's left as it is unless you ask for a `retry` rule.
+- **Prettier allows lines up to 80 characters,** not Python's 79, so imports are wrapped at 80.
+
 ## Expected test failures
 
 None.
