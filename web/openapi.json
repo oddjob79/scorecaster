@@ -78,6 +78,146 @@
         }
       }
     },
+    "/competitions/{code}/seasons/{season}/matchdays": {
+      "get": {
+        "tags": [
+          "standings"
+        ],
+        "summary": "List Matchdays",
+        "description": "Return each date with finished matches in the season, oldest first.",
+        "operationId": "list_matchdays",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "season",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Season"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchdayResponse"
+                  },
+                  "title": "Response List Matchdays"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/competitions/{code}/seasons/{season}/standings": {
+      "get": {
+        "tags": [
+          "standings"
+        ],
+        "summary": "Get Standings",
+        "description": "Return the table as of 23:59 on `date`.\n\nWithout a date, the season's last date with finished matches. A\ndate outside the season is a 422, e.g. \"2030-01-01 is outside\nE0 2024/25 (2024-08-16 to 2025-05-25)\".",
+        "operationId": "get_standings",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "season",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Season"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "name": "venue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "overall",
+                "home",
+                "away"
+              ],
+              "type": "string",
+              "default": "overall",
+              "title": "Venue"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -136,6 +276,232 @@
         "title": "CompetitionResponse",
         "description": "A competition in the app.\n\ne.g. {\"code\": \"E0\", \"name\": \"Premier League\", \"country\": \"England\",\n\"tier\": 1}"
       },
+      "DisciplineFigures": {
+        "properties": {
+          "fouls_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fouls Pg"
+          },
+          "yellows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yellows"
+          },
+          "reds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reds"
+          },
+          "cards_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cards Pg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fouls_pg",
+          "yellows",
+          "reds",
+          "cards_pg"
+        ],
+        "title": "DisciplineFigures",
+        "description": "Fouls and cards; None when no match carries the stat.\n\ne.g. {\"fouls_pg\": 11.32, \"yellows\": 64, \"reds\": 3, \"cards_pg\": 1.76}"
+      },
+      "FormMatchResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "is_home": {
+            "type": "boolean",
+            "title": "Is Home"
+          },
+          "gf": {
+            "type": "integer",
+            "title": "Gf"
+          },
+          "ga": {
+            "type": "integer",
+            "title": "Ga"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "W",
+              "D",
+              "L"
+            ],
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "opponent",
+          "is_home",
+          "gf",
+          "ga",
+          "result"
+        ],
+        "title": "FormMatchResponse",
+        "description": "One match in a form window, from the team's side.\n\ne.g. {\"date\": \"2025-05-11\", \"opponent\": \"Arsenal\", \"is_home\": true,\n\"gf\": 2, \"ga\": 2, \"result\": \"D\"}"
+      },
+      "FormWindowResponse": {
+        "properties": {
+          "played": {
+            "type": "integer",
+            "title": "Played"
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won"
+          },
+          "drawn": {
+            "type": "integer",
+            "title": "Drawn"
+          },
+          "lost": {
+            "type": "integer",
+            "title": "Lost"
+          },
+          "gf": {
+            "type": "integer",
+            "title": "Gf"
+          },
+          "ga": {
+            "type": "integer",
+            "title": "Ga"
+          },
+          "gd": {
+            "type": "integer",
+            "title": "Gd"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/FormMatchResponse"
+            },
+            "type": "array",
+            "title": "Matches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "played",
+          "won",
+          "drawn",
+          "lost",
+          "gf",
+          "ga",
+          "gd",
+          "points",
+          "matches"
+        ],
+        "title": "FormWindowResponse",
+        "description": "A team's last few matches at the venue, oldest first.\n\nThe last 6 overall, or the last 4 home or away."
+      },
+      "GoalsFigures": {
+        "properties": {
+          "gf_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gf Pg"
+          },
+          "ga_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ga Pg"
+          },
+          "clean_sheets": {
+            "type": "integer",
+            "title": "Clean Sheets"
+          },
+          "failed_to_score": {
+            "type": "integer",
+            "title": "Failed To Score"
+          },
+          "btts_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Btts Rate"
+          },
+          "over25_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Over25 Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gf_pg",
+          "ga_pg",
+          "clean_sheets",
+          "failed_to_score",
+          "btts_rate",
+          "over25_rate"
+        ],
+        "title": "GoalsFigures",
+        "description": "Goal figures over the season's matches at the venue.\n\nRates are None before a team's first game. e.g. {\"gf_pg\": 2.26,\n\"ga_pg\": 1.08, \"clean_sheets\": 14, \"failed_to_score\": 1,\n\"btts_rate\": 0.61, \"over25_rate\": 0.63}"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -148,6 +514,83 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LeaderInputs": {
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/FormWindowResponse"
+          },
+          "unbeaten_run": {
+            "type": "integer",
+            "title": "Unbeaten Run"
+          },
+          "clean_sheets": {
+            "type": "integer",
+            "title": "Clean Sheets"
+          },
+          "home_ppg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Ppg"
+          },
+          "home_played": {
+            "type": "integer",
+            "title": "Home Played"
+          },
+          "away_ppg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Away Ppg"
+          },
+          "away_played": {
+            "type": "integer",
+            "title": "Away Played"
+          }
+        },
+        "type": "object",
+        "required": [
+          "form",
+          "unbeaten_run",
+          "clean_sheets",
+          "home_ppg",
+          "home_played",
+          "away_ppg",
+          "away_played"
+        ],
+        "title": "LeaderInputs",
+        "description": "Overall figures behind the top-performer cards.\n\n`form` is the last 6 overall. `unbeaten_run` counts this season's\ngames only. e.g. {\"form\": {...}, \"unbeaten_run\": 1,\n\"clean_sheets\": 14, \"home_ppg\": 2.42, \"home_played\": 19,\n\"away_ppg\": 2.0, \"away_played\": 19}"
+      },
+      "MatchdayResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "matches": {
+            "type": "integer",
+            "title": "Matches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "matches"
+        ],
+        "title": "MatchdayResponse",
+        "description": "A date with finished matches in a season.\n\ne.g. {\"date\": \"2024-08-17\", \"matches\": 6}"
       },
       "SeasonResponse": {
         "properties": {
@@ -172,6 +615,226 @@
         ],
         "title": "SeasonResponse",
         "description": "A season of a competition.\n\ne.g. {\"label\": \"2024/25\", \"start_year\": 2024, \"end_year\": 2025}"
+      },
+      "ShotsFigures": {
+        "properties": {
+          "shots_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shots Pg"
+          },
+          "on_target_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Target Pg"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy"
+          },
+          "faced_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faced Pg"
+          },
+          "corners_pg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corners Pg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shots_pg",
+          "on_target_pg",
+          "accuracy",
+          "faced_pg",
+          "corners_pg"
+        ],
+        "title": "ShotsFigures",
+        "description": "Shot figures per game; None when no match carries the stat.\n\ne.g. {\"shots_pg\": 17.05, \"on_target_pg\": 6.08, \"accuracy\": 0.36,\n\"faced_pg\": 10.18, \"corners_pg\": 6.66}"
+      },
+      "StandingRowResponse": {
+        "properties": {
+          "played": {
+            "type": "integer",
+            "title": "Played"
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won"
+          },
+          "drawn": {
+            "type": "integer",
+            "title": "Drawn"
+          },
+          "lost": {
+            "type": "integer",
+            "title": "Lost"
+          },
+          "gf": {
+            "type": "integer",
+            "title": "Gf"
+          },
+          "ga": {
+            "type": "integer",
+            "title": "Ga"
+          },
+          "gd": {
+            "type": "integer",
+            "title": "Gd"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "previous_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Position"
+          },
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "form": {
+            "$ref": "#/components/schemas/FormWindowResponse"
+          },
+          "goals": {
+            "$ref": "#/components/schemas/GoalsFigures"
+          },
+          "shots": {
+            "$ref": "#/components/schemas/ShotsFigures"
+          },
+          "discipline": {
+            "$ref": "#/components/schemas/DisciplineFigures"
+          },
+          "leaders": {
+            "$ref": "#/components/schemas/LeaderInputs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "played",
+          "won",
+          "drawn",
+          "lost",
+          "gf",
+          "ga",
+          "gd",
+          "points",
+          "position",
+          "previous_position",
+          "team_id",
+          "team",
+          "form",
+          "goals",
+          "shots",
+          "discipline",
+          "leaders"
+        ],
+        "title": "StandingRowResponse",
+        "description": "One team's line in the table.\n\n`previous_position` is the team's place at the previous matchday,\nor None on the season's first matchday. e.g. {\"position\": 1,\n\"previous_position\": 1, \"team_id\": 12, \"team\": \"Liverpool\",\n\"played\": 38, ..., \"points\": 84, \"form\": {...}}"
+      },
+      "StandingsResponse": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "venue": {
+            "type": "string",
+            "enum": [
+              "overall",
+              "home",
+              "away"
+            ],
+            "title": "Venue"
+          },
+          "has_shots": {
+            "type": "boolean",
+            "title": "Has Shots"
+          },
+          "has_fouls": {
+            "type": "boolean",
+            "title": "Has Fouls"
+          },
+          "has_cards": {
+            "type": "boolean",
+            "title": "Has Cards"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandingRowResponse"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "venue",
+          "has_shots",
+          "has_fouls",
+          "has_cards",
+          "rows"
+        ],
+        "title": "StandingsResponse",
+        "description": "The table as of 23:59 on `date`.\n\n`date` is None before the season's first finished match. The\n`has_` flags say whether any row has shots, fouls or cards figures,\ne.g. the National League: has_shots false, has_cards true."
       },
       "ValidationError": {
         "properties": {

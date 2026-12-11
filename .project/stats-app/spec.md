@@ -207,6 +207,13 @@ Each page...
 - **Coverage:** referees only in English and Scottish leagues; National League match stats 3%; about 90% match-stat coverage in some divisions. Pages show "no data" states.
 - **Elo comparability:** valid within a pyramid, not between countries.
 
+### Follow-ups after the MVP
+
+The first build is a proof of concept. These gaps need closing before the site can be taken seriously:
+
+- **Points deductions:** co.uk files carry results only, so computed tables differ from official ones where points were deducted, e.g. Everton 2023/24 and several clubs in the lower English divisions. The open question is where the data lives and who maintains it. It changes the model's `league_position`, `position_band` and `points_to_top` features as well as the league page, which suggests the pipeline database rather than `app.db` alone.
+- **Per-league tie-breakers:** Spain and Italy use head-to-head before goal difference; every table uses points, goal difference, then goals for. The fix goes in `LeagueTable` (`scorecaster/features/table.py`), which the model and the standings endpoint share.
+
 ## 10. Scope ledger
 
 **Core**

@@ -37,6 +37,27 @@ describe("usePreferences", () => {
   });
 });
 
+describe("saved preferences", () => {
+  beforeEach(() => usePreferences.setState(INITIAL_STATE, true));
+
+  it("fall back to the defaults for an unknown view or venue", async () => {
+    localStorage.setItem(
+      "scorecaster-preferences",
+      JSON.stringify({
+        state: { theme: "dark", view: "standings", venue: "neutral" },
+        version: 0,
+      }),
+    );
+    await usePreferences.persist.rehydrate();
+    const { theme, view, venue } = usePreferences.getState();
+    expect({ theme, view, venue }).toEqual({
+      theme: "dark",
+      view: "table",
+      venue: "overall",
+    });
+  });
+});
+
 describe("applyTheme", () => {
   afterEach(() => applyTheme(null));
 
