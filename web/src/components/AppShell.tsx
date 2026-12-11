@@ -21,7 +21,7 @@ export function AppShell() {
   return (
     <>
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-6 px-4 py-3">
+        <div className="mx-auto flex max-w-310 flex-wrap items-center gap-6 px-4 py-3">
           <Link
             to="/"
             className="font-display text-xl font-extrabold tracking-tight"
@@ -61,7 +61,7 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-310 px-4 py-8">
         <Outlet />
       </main>
     </>

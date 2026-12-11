@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   ApiError,
   checkHealth,
+  getStandings,
   listCompetitions,
+  listMatchdays,
   listSeasons,
 } from "@/api/api";
 import { server } from "./server";
@@ -64,5 +66,35 @@ describe("api", () => {
       status: 502,
       message: "Bad Gateway",
     });
+  });
+
+  it("puts the code and season in the matchdays path", async () => {
+    server.use(
+      http.get(
+        "/api/competitions/:code/seasons/:season/matchdays",
+        ({ params }) =>
+          HttpResponse.json([
+            { date: `${params.code}-${params.season}`, matches: 1 },
+          ]),
+      ),
+    );
+    await expect(listMatchdays("E0", 2024)).resolves.toEqual([
+      { date: "E0-2024", matches: 1 },
+    ]);
+  });
+
+  it.each([
+    ["2025-02-01", "venue=home&date=2025-02-01"],
+    [undefined, "venue=home"],
+  ])("sends the standings query for date %s", async (date, query) => {
+    let sent = "";
+    server.use(
+      http.get("/api/competitions/E0/seasons/2024/standings", ({ request }) => {
+        sent = new URL(request.url).search;
+        return HttpResponse.json({ rows: [] });
+      }),
+    );
+    await getStandings("E0", 2024, date, "home");
+    expect(sent).toBe(`?${query}`);
   });
 });

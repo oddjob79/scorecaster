@@ -15,6 +15,7 @@ import {
 } from "../api/queries";
 import { DateBar } from "@/components/DateBar";
 import { StandingsPanel } from "@/components/StandingsPanel";
+import { TopPerformers } from "@/components/TopPerformers";
 import { resolveSort } from "@/lib/columns";
 import { groupByCountry } from "@/lib/groupByCountry";
 import { neighbourDates } from "@/lib/matchdays";
@@ -221,16 +222,19 @@ function LeagueSeason({ code, season, view, venue }: LeagueSeasonProps) {
       )}
 
       {standings.data && (
-        <StandingsPanel
-          standings={standings.data}
-          isPlaceholderData={standings.isPlaceholderData}
-          view={view}
-          venue={venue}
-          sort={resolveSort(view, search.sort)}
-          onViewChange={changeView}
-          onVenueChange={changeVenue}
-          onSortChange={changeSort}
-        />
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <StandingsPanel
+            standings={standings.data}
+            isPlaceholderData={standings.isPlaceholderData}
+            view={view}
+            venue={venue}
+            sort={resolveSort(view, search.sort)}
+            onViewChange={changeView}
+            onVenueChange={changeVenue}
+            onSortChange={changeSort}
+          />
+          <TopPerformers rows={standings.data.rows} />
+        </div>
       )}
     </>
   );

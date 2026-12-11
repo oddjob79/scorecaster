@@ -68,8 +68,8 @@ The league page for any league-season, as it stood at 23:59 on any date with mat
 | 02 | [Standings: goals, shots, discipline and leader inputs](02-standings-stats.md) | done |
 | 03 | [League route search params, store defaults and `DateBar` with prefetch](03-datebar.md) | done |
 | 04 | [`StatsTable`: five views, venue pills, sorting in the URL, `FormChips`, arrows](04-stats-table.md) | done |
-| 05 | `TopPerformers`: leader functions, paging and rotation | to plan |
-| 06 | Tests | to plan |
+| 05 | [`TopPerformers`: leader functions, paging and rotation](05-top-performers.md) | done |
+| 06 | [Tests](06-tests.md) | done |
 
 ## Open questions
 
